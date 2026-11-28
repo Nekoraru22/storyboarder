@@ -180,6 +180,16 @@ app.on('ready', async () => {
   languageSettings.setSettings(settings)
   //TODO(): Check if files of custom languages exist
 
+  // i18n was initialized before the settings above existed (first launch),
+  // so make sure it uses the language that was just chosen
+  {
+    const i18n = require('./services/i18next.config')
+    const lng = languageSettings.getSettingByKey('selectedLanguage')
+    if (lng && i18n.language !== lng) {
+      await i18n.changeLanguage(lng)
+    }
+  }
+
 
 
   // load key map
