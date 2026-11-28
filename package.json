@@ -1,7 +1,7 @@
 {
   "name": "storyboarder",
   "productName": "Storyboarder",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "The fastest way to storyboard.",
   "main": "src/js/main.js",
   "scripts": {
@@ -55,6 +55,11 @@
     "afterSign": "scripts/notarize.js",
     "asar": true,
     "appId": "com.wonderunit.storyboarder",
+    "publish": {
+      "provider": "github",
+      "owner": "Nekoraru22",
+      "repo": "storyboarder"
+    },
     "buildDependenciesFromSource": true,
     "compression": "maximum",
     "files": [
