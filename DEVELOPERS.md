@@ -1,6 +1,10 @@
 # Notes for Developers
 
-Tested with node v6.1.0.
+Use Node 16 (see `.nvmrc`), which matches the Node bundled with Electron 18. Newer Node versions are not supported by the current webpack 4 / node-sass toolchain.
+
+`electron-builder` is a local devDependency (needed by the `postinstall` script), so it no longer has to be installed globally.
+
+On Linux, when running as root (e.g. in a container), start Electron with `ELECTRON_DISABLE_SANDBOX=1`.
 
 ## Developing
 
