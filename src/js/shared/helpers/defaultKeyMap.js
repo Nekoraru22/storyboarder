@@ -1,6 +1,8 @@
 const defaultKeyMap = {
   "drawing:brush-size:inc": "]",
   "drawing:brush-size:dec": "[",
+  "drawing:stabilizer:inc": "'",
+  "drawing:stabilizer:dec": ";",
   "drawing:quick-erase-size:inc": "Alt+]",
   "drawing:quick-erase-size:dec": "Alt+[",
   "drawing:clear-current-layer-modifier": "Alt",

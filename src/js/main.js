@@ -1306,6 +1306,10 @@ menuBus.on('clear', (e, arg) => {
   mainWindow.webContents.send('clear', arg)
 })
 
+menuBus.on('stabilizerStrength', (e, arg)=> {
+  mainWindow.webContents.send('stabilizerStrength', arg)
+})
+
 menuBus.on('brushSize', (e, arg)=> {
   mainWindow.webContents.send('brushSize', arg)
 })

@@ -89,6 +89,8 @@ const updateHTML = () => {
   translateText("#show-diagnostics-hint", "preferences.show-diagnostics-hint")
   translateText("#line-delay", "preferences.line-delay")
   translateHtml("#line-delay-hint", "preferences.line-delay-hint")
+  translateText("#stabilizer-for-eraser", "preferences.stabilizer-for-eraser")
+  translateText("#stabilizer-for-eraser-hint", "preferences.stabilizer-for-eraser-hint")
   translateText("#notifications", "preferences.notifications")
   translateText("#show-notifications", "preferences.show-notifications")
   translateText("#aspirational-message", "preferences.aspirational-message")

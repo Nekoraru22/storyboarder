@@ -99,6 +99,20 @@ class Toolbar extends EventEmitter {
         }
       })
     )
+
+    this.draggables.push(
+      new DraggableText({
+        el: this.el.querySelector('.toolbar-brush-modifier-controls_stabilizer'),
+        getValue: () => this.store.getState().toolbar.stabilizerStrength,
+        setValue: (pos, curr) => {
+          let payload = curr + (pos * 400)
+          this.store.dispatch({ type: 'TOOLBAR_STABILIZER_STRENGTH_SET', payload, meta: { scope: 'local' } })
+        },
+        formatValueForDisplay: value => {
+          return '~' + Math.round(value)
+        }
+      })
+    )
   }
 
   // TODO cleanup, remove listeners

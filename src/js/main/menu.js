@@ -516,6 +516,20 @@ const createMenu = ({ store, send }) => {
         }
       },
       {
+        accelerator: keystrokeFor('drawing:stabilizer:dec'),
+        label: i18n.t('menu.tools.less-stabilization'),
+        click (item, focusedWindow, event) {
+          send('stabilizerStrength', -1)
+        }
+      },
+      {
+        accelerator: keystrokeFor('drawing:stabilizer:inc'),
+        label: i18n.t('menu.tools.more-stabilization'),
+        click (item, focusedWindow, event) {
+          send('stabilizerStrength', 1)
+        }
+      },
+      {
         type: 'separator'
       },
       {
