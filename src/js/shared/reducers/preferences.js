@@ -44,7 +44,8 @@ const initialState = {
     //   perspective: undefined
     // },
     // onion: undefined,
-    captions: undefined
+    captions: undefined,
+    stabilizerStrength: undefined
   }
 }
 
@@ -91,7 +92,11 @@ const preferences = (state = initialState, action) => {
             // use it
             ? action.payload.captions
             // otherwise, preserve current value
-            : state.toolbar.captions
+            : state.toolbar.captions,
+
+          stabilizerStrength: action.payload.stabilizerStrength != null
+            ? action.payload.stabilizerStrength
+            : state.toolbar.stabilizerStrength
         }
       }
 
