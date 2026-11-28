@@ -41,8 +41,14 @@ jobs:
       - name: Install electron-builder
         run: npm install --global electron-builder@22.14.13
 
+      # --ignore-scripts: install scripts are only needed by dev tools here
+      # (deasync, from parcel-bundler, needs a Visual Studio version that
+      # npm 8's node-gyp does not detect on current runners). The webpack
+      # build does not need them, and electron-builder re-installs the
+      # production dependencies (with their scripts, e.g. ffmpeg-static)
+      # for Windows when packaging.
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Install server dependencies
         working-directory: server
