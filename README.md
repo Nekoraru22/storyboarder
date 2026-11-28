@@ -15,7 +15,8 @@ Whether you are a story artist, writer, director, in advertising, or just a pers
 Builds of this fork are published in [Releases](https://github.com/Nekoraru22/storyboarder/releases). Changes compared to upstream:
 
 * **Adjustable stroke stabilizer** (lazy brush): set it in the toolbar next to the brush size, or with `;` / `'`. `0` turns it off.
-* **Smoother tablet curves**: every pen sample is now used (coalesced pointer events), so fast curves no longer look faceted.
+* **Smoother tablet curves**: every pen sample is used (coalesced pointer events), and freehand strokes are smoothed with a quadratic B-spline, so fast curves no longer look faceted even when the tablet delivers few samples.
+* **Fix**: menus showed raw translation keys (`menu.file.title`…) on the first launch after installing.
 
 See [RELEASE_NOTES.md](RELEASE_NOTES.md) for details.
 
