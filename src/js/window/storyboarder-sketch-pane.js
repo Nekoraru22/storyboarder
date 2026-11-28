@@ -868,8 +868,23 @@ class DrawingStrategy {
       this.context.sketchPane.cursor.setEnabled(true)
     }
 
-    // always update the cursor
-    this.context.sketchPane.move(e)
+    if (
+      this.context.sketchPane.isDrawing() &&
+      !this.context.sketchPane.getIsStraightLine()
+    ) {
+      // Chromium dispatches at most one pointermove per frame. Any additional
+      // samples reported by the device (e.g.: a graphics tablet at 133-266Hz+)
+      // are only available as coalesced events. Without them, fast curves are
+      // built from a few distant points and look faceted.
+      let events = this._getCoalescedEvents(e)
+      for (let i = 0; i < events.length - 1; i++) {
+        this.context.sketchPane.move(events[i])
+      }
+      this.context.sketchPane.move(e)
+    } else {
+      // always update the cursor
+      this.context.sketchPane.move(e)
+    }
 
     if (this.context.sketchPane.isDrawing()) {
       // track X/Y on the full-size texture
@@ -902,6 +917,12 @@ class DrawingStrategy {
 
   _onKeyUp (e) {
     this._updateQuickErase(e)
+  }
+
+  _getCoalescedEvents (e) {
+    if (typeof e.getCoalescedEvents !== 'function') return [e]
+    let events = e.getCoalescedEvents()
+    return events.length ? events : [e]
   }
 
   _onWheel (e) {
