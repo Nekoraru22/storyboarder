@@ -12,6 +12,7 @@ const { SketchPane } = require('alchemancy')
 const SketchPaneUtil = require('alchemancy').util
 
 const MarqueeStrategy = require('./storyboarder-sketch-pane/marquee-strategy')
+const StrokeStabilizer = require('./storyboarder-sketch-pane/stroke-stabilizer')
 
 const LineMileageCounter = require('./line-mileage-counter')
 
@@ -722,6 +723,12 @@ class DrawingStrategy {
     this._onKeyUp = this._onKeyUp.bind(this)
     this._onWheel = this._onWheel.bind(this)
 
+    this.stabilizer = new StrokeStabilizer()
+    this.isStabilizing = false
+    this.stabilizeEraser = !!prefsModule.getPrefs().enableStabilizerForEraser
+    // last raw (unstabilized) pointer position, in canvas coordinates
+    this._lastRawPoint = null
+
     let delay = prefsModule.getPrefs().straightLineDelayInMsecs
     if (delay) {
       this._onIdle = this._onIdle.bind(this)
@@ -836,6 +843,17 @@ class DrawingStrategy {
     // sync sketchPane to the current toolbar state
     // syncSketchPaneState(this.store.getState().toolbar)
 
+    let stabilizerStrength = toolbarState.stabilizerStrength || 0
+    this.isStabilizing =
+      stabilizerStrength > 0 &&
+      !options.isStraightLine &&
+      (!options.erase || this.stabilizeEraser)
+    this._lastRawPoint = null
+    if (this.isStabilizing) {
+      this.stabilizer.setStrength(stabilizerStrength)
+      this.stabilizer.begin(this._pointFromEvent(e))
+    }
+
     this.context.sketchPane.down(e, options)
     this.context.lineMileageCounter.reset()
 
@@ -853,7 +871,11 @@ class DrawingStrategy {
       !this.context.sketchPane.getIsStraightLine()
     ) {
       let points = this.context.sketchPane.strokeState.points
-      let prev = points[points.length - 1]
+      // when stabilizing, the recorded points trail behind the pointer,
+      // so compare with the last raw pointer position instead
+      let prev = this.isStabilizing
+        ? this._lastRawPoint
+        : points[points.length - 1]
       if (prev) {
         // is there a 1px difference in either direction since the last recorded point?
         if (Math.abs(prev.x - point.x) > 1 || Math.abs(prev.y - point.y) > 1) {
@@ -868,8 +890,29 @@ class DrawingStrategy {
       this.context.sketchPane.cursor.setEnabled(true)
     }
 
-    // always update the cursor
-    this.context.sketchPane.move(e)
+    if (
+      this.context.sketchPane.isDrawing() &&
+      !this.context.sketchPane.getIsStraightLine()
+    ) {
+      // Chromium dispatches at most one pointermove per frame. Any additional
+      // samples reported by the device (e.g.: a graphics tablet at 133-266Hz+)
+      // are only available as coalesced events. Without them, fast curves are
+      // built from a few distant points and look faceted.
+      let events = this._getCoalescedEvents(e)
+      for (let i = 0; i < events.length - 1; i++) {
+        this._addStrokeInput(events[i])
+      }
+      this._addStrokeInput(e)
+
+      if (this.isStabilizing) {
+        this._lastRawPoint = point
+        // keep the cursor on the real pointer, not on the trailing brush
+        this.context.sketchPane.cursor.renderCursor(e)
+      }
+    } else {
+      // always update the cursor
+      this.context.sketchPane.move(e)
+    }
 
     if (this.context.sketchPane.isDrawing()) {
       // track X/Y on the full-size texture
@@ -882,6 +925,19 @@ class DrawingStrategy {
 
   _onPointerUp (e) {
     let wasDrawing = this.context.sketchPane.isDrawing()
+
+    if (this.isStabilizing) {
+      if (wasDrawing && !this.context.sketchPane.getIsStraightLine()) {
+        // catch up: bring the trailing brush to the real end of the stroke
+        let points = this.stabilizer.end(this._pointFromEvent(e))
+        for (let i = 0; i < points.length - 1; i++) {
+          this.context.sketchPane.move(points[i])
+        }
+      }
+      this.stabilizer.reset()
+      this.isStabilizing = false
+      this._lastRawPoint = null
+    }
 
     this.context.sketchPane.up(e)
 
@@ -902,6 +958,35 @@ class DrawingStrategy {
 
   _onKeyUp (e) {
     this._updateQuickErase(e)
+  }
+
+  _getCoalescedEvents (e) {
+    if (typeof e.getCoalescedEvents !== 'function') return [e]
+    let events = e.getCoalescedEvents()
+    return events.length ? events : [e]
+  }
+
+  // the subset of PointerEvent properties used by SketchPane
+  _pointFromEvent (e) {
+    return {
+      x: e.x,
+      y: e.y,
+      pressure: e.pressure,
+      pointerType: e.pointerType,
+      tiltX: e.tiltX,
+      tiltY: e.tiltY
+    }
+  }
+
+  _addStrokeInput (e) {
+    if (this.isStabilizing) {
+      let point = this.stabilizer.push(this._pointFromEvent(e))
+      if (point) {
+        this.context.sketchPane.move(point)
+      }
+    } else {
+      this.context.sketchPane.move(e)
+    }
   }
 
   _onWheel (e) {

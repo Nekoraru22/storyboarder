@@ -10,6 +10,15 @@ Whether you are a story artist, writer, director, in advertising, or just a pers
 
 ### [Click here to download the latest release](https://wonderunit.com/storyboarder/)
 
+### About this fork
+
+Builds of this fork are published in [Releases](https://github.com/Nekoraru22/storyboarder/releases). Changes compared to upstream:
+
+* **Adjustable stroke stabilizer** (lazy brush): set it in the toolbar next to the brush size, or with `;` / `'`. `0` turns it off.
+* **Smoother tablet curves**: every pen sample is now used (coalesced pointer events), so fast curves no longer look faceted.
+
+See [RELEASE_NOTES.md](RELEASE_NOTES.md) for details.
+
 [PLEASE PLEASE PLEASE submit issues with bugs, ideas, suggestions, or any feedback! Thanks!](https://github.com/wonderunit/storyboarder/issues)
 
 Also, if this project seems interesting, could you press that star button at the top right? Thanks!!!!

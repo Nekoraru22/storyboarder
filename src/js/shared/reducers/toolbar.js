@@ -83,6 +83,9 @@ const initialState = {
 
   onion: false,
 
+  // stroke stabilizer strength, 0 (off) to 100
+  stabilizerStrength: 0,
+
   prevTool: undefined,
   activeTool: undefined,
 
@@ -92,6 +95,19 @@ const initialState = {
   // busy, idle
   modeStatus: 'idle'
 }
+
+const STABILIZER_STRENGTH_STEP = 10
+
+const setStabilizerStrength = value =>
+  Math.min(Math.max(Math.round(Number(value) || 0), 0), 100)
+
+const updateStabilizerStrength = (value, direction) =>
+  setStabilizerStrength(
+    // snap to the nearest step in the given direction
+    direction > 0
+      ? (Math.floor(value / STABILIZER_STRENGTH_STEP) + 1) * STABILIZER_STRENGTH_STEP
+      : (Math.ceil(value / STABILIZER_STRENGTH_STEP) - 1) * STABILIZER_STRENGTH_STEP
+  )
 
 const updateBrushSize = (size, direction) => {
   let min = 1
@@ -180,7 +196,10 @@ const toolbar = (state = initialState, action) => {
       return {
         ...state,
         tools: R.mergeDeepRight(state.tools, action.payload.toolbar.tools),
-        captions: action.payload.toolbar.captions != null ? action.payload.toolbar.captions : state.captions
+        captions: action.payload.toolbar.captions != null ? action.payload.toolbar.captions : state.captions,
+        stabilizerStrength: action.payload.toolbar.stabilizerStrength != null
+          ? setStabilizerStrength(action.payload.toolbar.stabilizerStrength)
+          : state.stabilizerStrength
       }
 
     case 'TOOLBAR_BRUSH_SIZE_INC':
@@ -229,6 +248,24 @@ const toolbar = (state = initialState, action) => {
             strokeOpacity: Math.min(Math.max(action.payload, 0.05), 1)
           }
         }
+      }
+
+    case 'TOOLBAR_STABILIZER_STRENGTH_SET':
+      return {
+        ...state,
+        stabilizerStrength: setStabilizerStrength(action.payload)
+      }
+
+    case 'TOOLBAR_STABILIZER_STRENGTH_INC':
+      return {
+        ...state,
+        stabilizerStrength: updateStabilizerStrength(state.stabilizerStrength, +1)
+      }
+
+    case 'TOOLBAR_STABILIZER_STRENGTH_DEC':
+      return {
+        ...state,
+        stabilizerStrength: updateStabilizerStrength(state.stabilizerStrength, -1)
       }
 
     case 'TOOLBAR_GUIDE_TOGGLE':

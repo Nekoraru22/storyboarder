@@ -46,6 +46,9 @@ const defaultPrefs = {
 
   straightLineDelayInMsecs: 650,
 
+  // apply the stroke stabilizer to the eraser too
+  enableStabilizerForEraser: false,
+
   // licensed
   enableWatermark: true,
   userWatermark: undefined

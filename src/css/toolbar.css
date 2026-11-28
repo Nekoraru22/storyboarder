@@ -360,7 +360,8 @@
   -webkit-app-region: no-drag;
 }
 .toolbar-brush-modifier-controls_size,
-.toolbar-brush-modifier-controls_stroke-opacity {
+.toolbar-brush-modifier-controls_stroke-opacity,
+.toolbar-brush-modifier-controls_stabilizer {
   position: relative;
   padding: 8px 4px;
   font-size: 14px;

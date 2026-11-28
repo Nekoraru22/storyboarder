@@ -6796,6 +6796,18 @@ ipcRenderer.on('brushSize', (e, direction) => {
   }
 })
 
+ipcRenderer.on('stabilizerStrength', (e, direction) => {
+  if (!textInputMode) {
+    if (direction > 0) {
+      store.dispatch({ type: 'TOOLBAR_STABILIZER_STRENGTH_INC' })
+      sfx.playEffect('brush-size-up')
+    } else {
+      store.dispatch({ type: 'TOOLBAR_STABILIZER_STRENGTH_DEC' })
+      sfx.playEffect('brush-size-down')
+    }
+  }
+})
+
 ipcRenderer.on('flipBoard', (e, arg)=> {
   if (storyboarderSketchPane.preventIfLocked()) return
 

@@ -1,7 +1,7 @@
 {
   "name": "storyboarder",
   "productName": "Storyboarder",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "The fastest way to storyboard.",
   "main": "src/js/main.js",
   "scripts": {
@@ -55,6 +55,11 @@
     "afterSign": "scripts/notarize.js",
     "asar": true,
     "appId": "com.wonderunit.storyboarder",
+    "publish": {
+      "provider": "github",
+      "owner": "Nekoraru22",
+      "repo": "storyboarder"
+    },
     "buildDependenciesFromSource": true,
     "compression": "maximum",
     "files": [
@@ -163,6 +168,7 @@
     "dotenv": "8.2.0",
     "dotenv-webpack": "^3.0.0",
     "electron": "18.0.2",
+    "electron-builder": "22.14.13",
     "electron-devtools-installer": "3.1.1",
     "electron-mocha": "^11.0.2",
     "electron-notarize": "^1.1.1",
