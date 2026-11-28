@@ -13,6 +13,7 @@ const SketchPaneUtil = require('alchemancy').util
 
 const MarqueeStrategy = require('./storyboarder-sketch-pane/marquee-strategy')
 const StrokeStabilizer = require('./storyboarder-sketch-pane/stroke-stabilizer')
+const CurveSmoother = require('./storyboarder-sketch-pane/curve-smoother')
 
 const LineMileageCounter = require('./line-mileage-counter')
 
@@ -725,6 +726,8 @@ class DrawingStrategy {
 
     this.stabilizer = new StrokeStabilizer()
     this.isStabilizing = false
+    this.smoother = new CurveSmoother()
+    this.isSmoothing = false
     this.stabilizeEraser = !!prefsModule.getPrefs().enableStabilizerForEraser
     // last raw (unstabilized) pointer position, in canvas coordinates
     this._lastRawPoint = null
@@ -853,6 +856,11 @@ class DrawingStrategy {
       this.stabilizer.setStrength(stabilizerStrength)
       this.stabilizer.begin(this._pointFromEvent(e))
     }
+    // smooth every freehand stroke (straight lines don't need it)
+    this.isSmoothing = !options.isStraightLine
+    if (this.isSmoothing) {
+      this.smoother.begin(this._pointFromEvent(e))
+    }
 
     this.context.sketchPane.down(e, options)
     this.context.lineMileageCounter.reset()
@@ -871,9 +879,9 @@ class DrawingStrategy {
       !this.context.sketchPane.getIsStraightLine()
     ) {
       let points = this.context.sketchPane.strokeState.points
-      // when stabilizing, the recorded points trail behind the pointer,
-      // so compare with the last raw pointer position instead
-      let prev = this.isStabilizing
+      // when stabilizing or smoothing, the recorded points trail behind the
+      // pointer, so compare with the last raw pointer position instead
+      let prev = (this.isStabilizing || this.isSmoothing)
         ? this._lastRawPoint
         : points[points.length - 1]
       if (prev) {
@@ -904,7 +912,7 @@ class DrawingStrategy {
       }
       this._addStrokeInput(e)
 
-      if (this.isStabilizing) {
+      if (this.isStabilizing || this.isSmoothing) {
         this._lastRawPoint = point
         // keep the cursor on the real pointer, not on the trailing brush
         this.context.sketchPane.cursor.renderCursor(e)
@@ -926,16 +934,28 @@ class DrawingStrategy {
   _onPointerUp (e) {
     let wasDrawing = this.context.sketchPane.isDrawing()
 
-    if (this.isStabilizing) {
+    if (this.isStabilizing || this.isSmoothing) {
       if (wasDrawing && !this.context.sketchPane.getIsStraightLine()) {
         // catch up: bring the trailing brush to the real end of the stroke
-        let points = this.stabilizer.end(this._pointFromEvent(e))
+        // (the last point of each list is the pointerup point itself)
+        let points = this.isStabilizing
+          ? this.stabilizer.end(this._pointFromEvent(e))
+          : [this._pointFromEvent(e)]
+        if (this.isSmoothing) {
+          let smoothed = []
+          for (let i = 0; i < points.length - 1; i++) {
+            smoothed = smoothed.concat(this.smoother.push(points[i]))
+          }
+          points = smoothed.concat(this.smoother.end(points[points.length - 1]))
+        }
         for (let i = 0; i < points.length - 1; i++) {
           this.context.sketchPane.move(points[i])
         }
       }
       this.stabilizer.reset()
+      this.smoother.reset()
       this.isStabilizing = false
+      this.isSmoothing = false
       this._lastRawPoint = null
     }
 
@@ -979,13 +999,24 @@ class DrawingStrategy {
   }
 
   _addStrokeInput (e) {
+    if (!this.isStabilizing && !this.isSmoothing) {
+      this.context.sketchPane.move(e)
+      return
+    }
+
+    let point = this._pointFromEvent(e)
+
     if (this.isStabilizing) {
-      let point = this.stabilizer.push(this._pointFromEvent(e))
-      if (point) {
-        this.context.sketchPane.move(point)
+      point = this.stabilizer.push(point)
+      if (!point) return
+    }
+
+    if (this.isSmoothing) {
+      for (let p of this.smoother.push(point)) {
+        this.context.sketchPane.move(p)
       }
     } else {
-      this.context.sketchPane.move(e)
+      this.context.sketchPane.move(point)
     }
   }
 
